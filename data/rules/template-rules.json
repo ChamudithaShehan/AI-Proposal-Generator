@@ -1,0 +1,102 @@
+[
+  {
+    "id": "rule-pos",
+    "name": "POS System Template",
+    "priority": 1,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "POS" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "pos_proposal" }
+    ]
+  },
+  {
+    "id": "rule-erp",
+    "name": "ERP System Template",
+    "priority": 2,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "ERP" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "erp_proposal" }
+    ]
+  },
+  {
+    "id": "rule-crm",
+    "name": "CRM System Template",
+    "priority": 3,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "CRM" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "crm_proposal" }
+    ]
+  },
+  {
+    "id": "rule-mobile",
+    "name": "Mobile App Template",
+    "priority": 4,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "Mobile" },
+      { "field": "platform", "operator": "contains", "value": "Mobile" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "mobile_app_proposal" }
+    ]
+  },
+  {
+    "id": "rule-ai",
+    "name": "AI Solution Template",
+    "priority": 5,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "AI" },
+      { "field": "project_type", "operator": "contains", "value": "Machine Learning" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "ai_solution_proposal" }
+    ]
+  },
+  {
+    "id": "rule-inventory",
+    "name": "Inventory System Template",
+    "priority": 6,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "Inventory" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "inventory_proposal" }
+    ]
+  },
+  {
+    "id": "rule-academic",
+    "name": "Academic Project Template",
+    "priority": 7,
+    "conditions": [
+      { "field": "industry", "operator": "contains", "value": "Education" },
+      { "field": "industry", "operator": "contains", "value": "Academic" }
+    ],
+    "logic": "OR",
+    "actions": [
+      { "type": "set_template", "payload": "academic_proposal" }
+    ]
+  },
+  {
+    "id": "rule-web",
+    "name": "Web Application Template",
+    "priority": 8,
+    "conditions": [
+      { "field": "project_type", "operator": "contains", "value": "Web" },
+      { "field": "platform", "operator": "contains", "value": "Web" }
+    ],
+    "logic": "AND",
+    "actions": [
+      { "type": "set_template", "payload": "web_app_proposal" }
+    ]
+  }
+]

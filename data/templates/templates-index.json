@@ -1,0 +1,101 @@
+[
+  {
+    "id": "erp_proposal",
+    "name": "ERP System Proposal",
+    "description": "Enterprise Resource Planning system covering HR, finance, procurement, and operations modules",
+    "category": "Enterprise Software",
+    "tags": ["erp", "enterprise", "hr", "finance", "accounting", "procurement", "manufacturing"],
+    "file_path": "data/templates/erp_proposal.docx",
+    "preview_sections": ["Executive Summary", "ERP Module Overview", "Technical Architecture", "Implementation Timeline", "Budget"],
+    "suitable_for": ["Large enterprises", "Manufacturing companies", "Retail chains", "Service organizations"],
+    "icon": "Building2"
+  },
+  {
+    "id": "pos_proposal",
+    "name": "POS System Proposal",
+    "description": "Point-of-sale system for retail, restaurant, and hospitality businesses",
+    "category": "Business Software",
+    "tags": ["pos", "retail", "restaurant", "cashier", "inventory", "reporting", "payment"],
+    "file_path": "data/templates/pos_proposal.docx",
+    "preview_sections": ["Executive Summary", "POS Features", "Hardware Requirements", "Timeline", "Investment"],
+    "suitable_for": ["Restaurants", "Retail shops", "Cafes", "Supermarkets"],
+    "icon": "ShoppingCart"
+  },
+  {
+    "id": "mobile_app_proposal",
+    "name": "Mobile App Proposal",
+    "description": "Native or cross-platform mobile application for iOS and/or Android",
+    "category": "Mobile Development",
+    "tags": ["mobile", "ios", "android", "react native", "flutter", "app"],
+    "file_path": "data/templates/mobile_app_proposal.docx",
+    "preview_sections": ["App Overview", "Features & UX", "Technology Stack", "Development Phases", "Launch Plan"],
+    "suitable_for": ["Startups", "Service businesses", "Healthcare apps", "E-commerce apps"],
+    "icon": "Smartphone"
+  },
+  {
+    "id": "web_app_proposal",
+    "name": "Web Application Proposal",
+    "description": "Full-stack web application or SaaS platform built for modern browsers",
+    "category": "Web Development",
+    "tags": ["web", "website", "portal", "dashboard", "saas", "platform"],
+    "file_path": "data/templates/web_app_proposal.docx",
+    "preview_sections": ["Project Overview", "Technical Stack", "UI/UX Design", "Timeline", "Pricing"],
+    "suitable_for": ["Web portals", "SaaS products", "Admin dashboards", "E-commerce platforms"],
+    "icon": "Globe"
+  },
+  {
+    "id": "inventory_proposal",
+    "name": "Inventory Management Proposal",
+    "description": "Warehouse and inventory tracking system with barcode support and reporting",
+    "category": "Operations Software",
+    "tags": ["inventory", "warehouse", "stock", "barcode", "logistics", "supply chain"],
+    "file_path": "data/templates/inventory_proposal.docx",
+    "preview_sections": ["System Overview", "Inventory Modules", "Barcode Integration", "Reporting", "Implementation"],
+    "suitable_for": ["Warehouses", "Manufacturing plants", "Retail stores", "Distribution centers"],
+    "icon": "Package"
+  },
+  {
+    "id": "crm_proposal",
+    "name": "CRM System Proposal",
+    "description": "Customer relationship management platform with sales pipeline, leads, and support",
+    "category": "Business Software",
+    "tags": ["crm", "customer", "sales", "leads", "pipeline", "support", "contacts"],
+    "file_path": "data/templates/crm_proposal.docx",
+    "preview_sections": ["CRM Overview", "Sales Pipeline", "Customer Management", "Reporting & Analytics", "Integration"],
+    "suitable_for": ["Sales teams", "Service companies", "B2B businesses", "Real estate firms"],
+    "icon": "Users"
+  },
+  {
+    "id": "ai_solution_proposal",
+    "name": "AI Solution Proposal",
+    "description": "Artificial intelligence, machine learning, or automation solution",
+    "category": "AI & ML",
+    "tags": ["ai", "machine learning", "deep learning", "nlp", "automation", "prediction", "chatbot"],
+    "file_path": "data/templates/ai_solution_proposal.docx",
+    "preview_sections": ["AI Solution Overview", "Use Cases", "Model Architecture", "Data Requirements", "ROI Analysis"],
+    "suitable_for": ["AI startups", "Data analytics firms", "Process automation", "Healthcare AI"],
+    "icon": "Brain"
+  },
+  {
+    "id": "academic_proposal",
+    "name": "Academic Project Proposal",
+    "description": "Software project for academic or educational institutions, including thesis and research projects",
+    "category": "Academic",
+    "tags": ["academic", "university", "school", "thesis", "research", "education", "lms"],
+    "file_path": "data/templates/academic_proposal.docx",
+    "preview_sections": ["Project Background", "Problem Statement", "Methodology", "Timeline", "Expected Outcomes"],
+    "suitable_for": ["University projects", "Thesis work", "Research software", "E-learning platforms"],
+    "icon": "GraduationCap"
+  },
+  {
+    "id": "software_quotation",
+    "name": "Software Quotation Proposal",
+    "description": "Formal software development quotation with detailed cost breakdown and terms",
+    "category": "Quotation",
+    "tags": ["quotation", "quote", "pricing", "estimate", "cost", "budget", "terms"],
+    "file_path": "data/templates/software_quotation.docx",
+    "preview_sections": ["Client Requirements Summary", "Scope of Work", "Cost Breakdown", "Payment Terms", "Terms & Conditions"],
+    "suitable_for": ["Freelance projects", "Agency quotes", "Small businesses", "Fixed-price contracts"],
+    "icon": "FileText"
+  }
+]
