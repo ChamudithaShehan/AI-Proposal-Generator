@@ -2,6 +2,59 @@ import { generateJSON } from "./ollama-client";
 import { buildAnalyzePrompt } from "./prompts/analyze-prompt";
 import type { ProjectAnalysis } from "../types";
 
+function extractSectionByHeading(
+  text: string,
+  headingPattern: RegExp,
+  endHeadingCandidates: string[]
+): string | undefined {
+  const source = text.replace(/\r\n/g, "\n");
+  const lower = source.toLowerCase();
+  const match = headingPattern.exec(source);
+  if (!match || match.index < 0) return undefined;
+
+  const start = match.index;
+  let end = source.length;
+  for (const heading of endHeadingCandidates) {
+    const idx = lower.indexOf(heading, start + 10);
+    if (idx !== -1 && idx < end) end = idx;
+  }
+
+  const content = source.slice(start, end).trim();
+  if (!content) return undefined;
+  return content.replace(/\n{3,}/g, "\n\n");
+}
+
+function extractWhoWeAreSection(text?: string): string | undefined {
+  if (!text) return undefined;
+
+  return extractSectionByHeading(text, /\bwho\s+we\s+are\b\??/i, [
+    "project overview",
+    "the solution",
+    "investment & ownership",
+    "investment and ownership",
+    "proposed payment milestones",
+    "api usage",
+    "project execution flow",
+    "agreement",
+    "contact us",
+  ]);
+}
+
+function extractProjectOverviewSection(text?: string): string | undefined {
+  if (!text) return undefined;
+
+  return extractSectionByHeading(text, /\bproject\s+overview\b/i, [
+    "the solution",
+    "investment & ownership",
+    "investment and ownership",
+    "proposed payment milestones",
+    "api usage",
+    "project execution flow",
+    "agreement",
+    "contact us",
+  ]);
+}
+
 // ─── Retry wrapper ──────────────────────────────────────────────────────────
 
 async function withRetry<T>(
@@ -54,6 +107,7 @@ function normalizeAnalysis(raw: Partial<ProjectAnalysis>): ProjectAnalysis {
         ? Math.min(1, Math.max(0, raw.confidence_score))
         : 0.5,
     additional_context: raw.additional_context || "",
+    locked_sections: raw.locked_sections,
   };
 }
 
@@ -70,6 +124,22 @@ export async function analyzeDescription(
     3,
     1000
   );
+  const normalized = normalizeAnalysis(raw);
 
-  return normalizeAnalysis(raw);
+  const whoWeAre =
+    extractWhoWeAreSection(description) ||
+    extractWhoWeAreSection(additionalNotes);
+  const projectOverview =
+    extractProjectOverviewSection(description) ||
+    extractProjectOverviewSection(additionalNotes);
+
+  if (whoWeAre || projectOverview) {
+    normalized.locked_sections = {
+      ...(normalized.locked_sections || {}),
+      ...(whoWeAre ? { who_we_are: whoWeAre } : {}),
+      ...(projectOverview ? { project_overview: projectOverview } : {}),
+    };
+  }
+
+  return normalized;
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProposal, saveExport } from "../../../lib/storage/file-store";
+import { getProposal, saveExport, loadSettings } from "../../../lib/storage/file-store";
 import { generateDocx } from "../../../lib/documents/docx-generator";
 import { generateProposalHTML } from "../../../lib/documents/pdf-generator";
 
@@ -15,13 +15,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const proposal = await getProposal(proposal_id);
+    const [proposal, settings] = await Promise.all([
+      getProposal(proposal_id),
+      loadSettings(),
+    ]);
+
     if (!proposal) {
       return NextResponse.json({ error: "Proposal not found" }, { status: 404 });
     }
 
     if (format === "docx") {
-      const buffer = await generateDocx(proposal);
+      const buffer = await generateDocx(proposal, settings);
       await saveExport(proposal_id, "docx", buffer);
       const filename = `${proposal.analysis.project_title.replace(/[^a-z0-9]/gi, "_")}_proposal.docx`;
 
@@ -37,7 +41,7 @@ export async function POST(request: NextRequest) {
 
     if (format === "html") {
       // Return HTML for browser-side PDF printing
-      const html = generateProposalHTML(proposal);
+      const html = generateProposalHTML(proposal, settings);
       return new Response(html, {
         headers: {
           "Content-Type": "text/html; charset=utf-8",

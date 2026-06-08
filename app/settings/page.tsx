@@ -4,19 +4,80 @@ import { useEffect, useState } from 'react';
 import type { ProposalType } from '../../lib/types';
 
 interface LocalSettings {
+  // AI
   ollama_model: string;
   ollama_host: string;
   default_proposal_type: ProposalType;
-  company_name: string;
   theme: 'dark' | 'light' | 'system';
+
+  // Company Profile
+  company_name: string;
+  company_registration: string;
+  company_tagline: string;
+  company_who_we_are: string;
+
+  // Contact Details
+  company_phone_pm: string;
+  company_phone_analyst: string;
+  company_email: string;
+  company_website: string;
+
+  // Banking / Payment
+  bank_account_name: string;
+  bank_name: string;
+  bank_branch: string;
+  bank_account_number: string;
+  bank_contact_phone: string;
 }
 
-const SECTION_CARD = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="card" style={{ marginBottom: 20 }}>
-    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid var(--border)' }}>
+const DEFAULTS: LocalSettings = {
+  ollama_model: 'llama3',
+  ollama_host: 'http://localhost:11434',
+  default_proposal_type: 'project',
+  theme: 'dark',
+  company_name: '',
+  company_registration: '',
+  company_tagline: '',
+  company_who_we_are: '',
+  company_phone_pm: '',
+  company_phone_analyst: '',
+  company_email: '',
+  company_website: '',
+  bank_account_name: '',
+  bank_name: '',
+  bank_branch: '',
+  bank_account_number: '',
+  bank_contact_phone: '',
+};
+
+const SECTION_CARD = ({ title, icon, children }: { title: string; icon?: string; children: React.ReactNode }) => (
+  <div className="card" style={{ marginBottom: 24 }}>
+    <h2 style={{
+      fontFamily: 'var(--font-display)',
+      fontSize: '0.95rem',
+      marginBottom: 20,
+      paddingBottom: 12,
+      borderBottom: '1px solid var(--border)',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+    }}>
+      {icon && <span>{icon}</span>}
       {title}
     </h2>
     {children}
+  </div>
+);
+
+const FormField = ({
+  id, label, hint, children,
+}: {
+  id?: string; label: string; hint?: string; children: React.ReactNode;
+}) => (
+  <div className="form-group" style={{ marginBottom: 18 }}>
+    <label className="form-label" htmlFor={id}>{label}</label>
+    {children}
+    {hint && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{hint}</span>}
   </div>
 );
 
@@ -30,13 +91,7 @@ const SUGGESTED_MODELS = [
 ];
 
 export default function SettingsPage() {
-  const [settings, setSettings] = useState<LocalSettings>({
-    ollama_model: 'llama3',
-    ollama_host: 'http://localhost:11434',
-    default_proposal_type: 'project',
-    company_name: '',
-    theme: 'dark',
-  });
+  const [settings, setSettings] = useState<LocalSettings>(DEFAULTS);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -51,12 +106,28 @@ export default function SettingsPage() {
           ollama_model: d.ollama_model || 'llama3',
           ollama_host: d.ollama_host || 'http://localhost:11434',
           default_proposal_type: d.default_proposal_type || 'project',
-          company_name: d.company_name || '',
           theme: d.theme || 'dark',
+          company_name: d.company_name || '',
+          company_registration: d.company_registration || '',
+          company_tagline: d.company_tagline || '',
+          company_who_we_are: d.company_who_we_are || '',
+          company_phone_pm: d.company_phone_pm || '',
+          company_phone_analyst: d.company_phone_analyst || '',
+          company_email: d.company_email || '',
+          company_website: d.company_website || '',
+          bank_account_name: d.bank_account_name || '',
+          bank_name: d.bank_name || '',
+          bank_branch: d.bank_branch || '',
+          bank_account_number: d.bank_account_number || '',
+          bank_contact_phone: d.bank_contact_phone || '',
         });
         setLoading(false);
       });
   }, []);
+
+  const set = (key: keyof LocalSettings) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => setSettings((s) => ({ ...s, [key]: e.target.value }));
 
   const handlePingOllama = async () => {
     setPingStatus('checking');
@@ -74,15 +145,11 @@ export default function SettingsPage() {
     setSaving(true);
     setError('');
     setSaved(false);
-
     try {
       const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ai_provider: 'ollama',
-          ...settings,
-        }),
+        body: JSON.stringify({ ai_provider: 'ollama', ...settings }),
       });
       if (!res.ok) throw new Error('Failed to save');
       setSaved(true);
@@ -107,18 +174,18 @@ export default function SettingsPage() {
 
   return (
     <div className="page-wrapper">
-      <div className="container" style={{ padding: '40px 24px 80px', maxWidth: 720 }}>
+      <div className="container" style={{ padding: '40px 24px 80px', maxWidth: 780 }}>
 
         <div style={{ marginBottom: 40 }}>
           <h1 className="display-md" style={{ marginBottom: 8 }}>Settings</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Configure your local Ollama AI model and preferences.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Configure your AI model, company profile, contact details, and payment information used across all proposals.
+          </p>
         </div>
 
-        {/* Ollama Configuration */}
-        <SECTION_CARD title="🦙 Ollama — Local AI">
-          {/* Model picker */}
-          <div className="form-group" style={{ marginBottom: 20 }}>
-            <label className="form-label">Model</label>
+        {/* ─── AI Model ───────────────────────────────────────────────────── */}
+        <SECTION_CARD icon="🦙" title="Local AI — Ollama">
+          <FormField label="Model">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
               {SUGGESTED_MODELS.map((m) => (
                 <button
@@ -144,15 +211,13 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
-
-            {/* Custom model input */}
             <input
               id="custom-model-input"
               type="text"
               className="form-control"
               placeholder="Or type a custom model name, e.g. llama3:70b"
               value={settings.ollama_model}
-              onChange={(e) => setSettings((s) => ({ ...s, ollama_model: e.target.value }))}
+              onChange={set('ollama_model')}
             />
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               Pull the model first:{' '}
@@ -160,11 +225,9 @@ export default function SettingsPage() {
                 ollama pull {settings.ollama_model}
               </code>
             </span>
-          </div>
+          </FormField>
 
-          {/* Host + ping */}
-          <div className="form-group">
-            <label className="form-label" htmlFor="ollama-host">Ollama Server URL</label>
+          <FormField id="ollama-host" label="Ollama Server URL">
             <div style={{ display: 'flex', gap: 10 }}>
               <input
                 id="ollama-host"
@@ -172,7 +235,7 @@ export default function SettingsPage() {
                 className="form-control"
                 placeholder="http://localhost:11434"
                 value={settings.ollama_host}
-                onChange={(e) => setSettings((s) => ({ ...s, ollama_host: e.target.value }))}
+                onChange={set('ollama_host')}
               />
               <button
                 id="ping-ollama-btn"
@@ -187,46 +250,183 @@ export default function SettingsPage() {
             <span style={{ fontSize: '0.75rem', color: pingStatus === 'ok' ? 'var(--success)' : pingStatus === 'fail' ? 'var(--error)' : 'var(--text-muted)' }}>
               {pingStatus === 'ok' ? 'Ollama is reachable ✓' : pingStatus === 'fail' ? 'Cannot connect — is Ollama running?' : 'Default: http://localhost:11434'}
             </span>
-          </div>
+          </FormField>
         </SECTION_CARD>
 
-        {/* Proposal Defaults */}
-        <SECTION_CARD title="📋 Proposal Defaults">
-          <div className="form-group">
-            <label className="form-label" htmlFor="default-proposal-type">Default Proposal Type</label>
+        {/* ─── Proposal Defaults ────────────────────────────────────────── */}
+        <SECTION_CARD icon="📋" title="Proposal Defaults">
+          <FormField id="default-proposal-type" label="Default Proposal Type">
             <select
               id="default-proposal-type"
               className="form-control form-select"
               value={settings.default_proposal_type}
-              onChange={(e) => setSettings((s) => ({ ...s, default_proposal_type: e.target.value as ProposalType }))}
+              onChange={set('default_proposal_type')}
             >
               <option value="project">Project Proposal (Full)</option>
               <option value="business">Business Proposal</option>
               <option value="technical">Technical Proposal</option>
             </select>
-          </div>
+          </FormField>
         </SECTION_CARD>
 
-        {/* Company Branding */}
-        <SECTION_CARD title="🏢 Company Branding">
-          <div className="form-group">
-            <label className="form-label" htmlFor="company-name">Company Name</label>
+        {/* ─── Company Profile ──────────────────────────────────────────── */}
+        <SECTION_CARD icon="🏢" title="Company Profile">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <FormField id="company-name" label="Company Name" hint="Appears in DOCX headers and cover page">
+              <input
+                id="company-name"
+                type="text"
+                className="form-control"
+                placeholder="e.g. Braintisa"
+                value={settings.company_name}
+                onChange={set('company_name')}
+              />
+            </FormField>
+            <FormField id="company-registration" label="Registration Number" hint="e.g. PV 00355124">
+              <input
+                id="company-registration"
+                type="text"
+                className="form-control"
+                placeholder="e.g. PV 00355124"
+                value={settings.company_registration}
+                onChange={set('company_registration')}
+              />
+            </FormField>
+          </div>
+          <FormField id="company-tagline" label="Company Tagline" hint="Used on the cover page below the company name">
             <input
-              id="company-name"
+              id="company-tagline"
               type="text"
               className="form-control"
-              placeholder="Your Company Name"
-              value={settings.company_name}
-              onChange={(e) => setSettings((s) => ({ ...s, company_name: e.target.value }))}
+              placeholder="e.g. Innovation Meets Excellence"
+              value={settings.company_tagline}
+              onChange={set('company_tagline')}
             />
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Appears in DOCX headers and cover page
-            </span>
+          </FormField>
+          <FormField
+            id="company-who-we-are"
+            label="Who We Are? — Default Text"
+            hint="This text will be used as the 'Who We Are?' section in every proposal. You can still edit it per-proposal."
+          >
+            <textarea
+              id="company-who-we-are"
+              className="form-control"
+              placeholder="At [Company Name], we do not simply build software; we build smart digital tools..."
+              value={settings.company_who_we_are}
+              onChange={set('company_who_we_are')}
+              rows={6}
+              style={{ resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }}
+            />
+          </FormField>
+        </SECTION_CARD>
+
+        {/* ─── Contact Details ─────────────────────────────────────────── */}
+        <SECTION_CARD icon="📞" title="Contact Details">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <FormField id="company-phone-pm" label="Project Manager Phone" hint="Printed on the closing page">
+              <input
+                id="company-phone-pm"
+                type="text"
+                className="form-control"
+                placeholder="+94 70 294 0593"
+                value={settings.company_phone_pm}
+                onChange={set('company_phone_pm')}
+              />
+            </FormField>
+            <FormField id="company-phone-analyst" label="Business Analyst Phone">
+              <input
+                id="company-phone-analyst"
+                type="text"
+                className="form-control"
+                placeholder="+94 70 511 7762"
+                value={settings.company_phone_analyst}
+                onChange={set('company_phone_analyst')}
+              />
+            </FormField>
+            <FormField id="company-email" label="Company Email">
+              <input
+                id="company-email"
+                type="email"
+                className="form-control"
+                placeholder="support@company.com"
+                value={settings.company_email}
+                onChange={set('company_email')}
+              />
+            </FormField>
+            <FormField id="company-website" label="Website">
+              <input
+                id="company-website"
+                type="text"
+                className="form-control"
+                placeholder="https://www.company.com"
+                value={settings.company_website}
+                onChange={set('company_website')}
+              />
+            </FormField>
           </div>
         </SECTION_CARD>
 
-        {/* Theme */}
-        <SECTION_CARD title="🎨 Appearance">
+        {/* ─── Bank / Payment Details ──────────────────────────────────── */}
+        <SECTION_CARD icon="🏦" title="Bank & Payment Details">
+          <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginBottom: 18 }}>
+            These details are included in the <strong>Proposed Payment Milestones</strong> section of every proposal.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <FormField id="bank-account-name" label="Account Holder Name">
+              <input
+                id="bank-account-name"
+                type="text"
+                className="form-control"
+                placeholder="Full legal name"
+                value={settings.bank_account_name}
+                onChange={set('bank_account_name')}
+              />
+            </FormField>
+            <FormField id="bank-name" label="Bank Name">
+              <input
+                id="bank-name"
+                type="text"
+                className="form-control"
+                placeholder="e.g. Bank of Ceylon"
+                value={settings.bank_name}
+                onChange={set('bank_name')}
+              />
+            </FormField>
+            <FormField id="bank-branch" label="Branch">
+              <input
+                id="bank-branch"
+                type="text"
+                className="form-control"
+                placeholder="e.g. Dambagalla"
+                value={settings.bank_branch}
+                onChange={set('bank_branch')}
+              />
+            </FormField>
+            <FormField id="bank-account-number" label="Account Number">
+              <input
+                id="bank-account-number"
+                type="text"
+                className="form-control"
+                placeholder="e.g. 84662228"
+                value={settings.bank_account_number}
+                onChange={set('bank_account_number')}
+              />
+            </FormField>
+            <FormField id="bank-contact-phone" label="Financial Contact Phone" hint="For payment inquiries / receipt confirmation">
+              <input
+                id="bank-contact-phone"
+                type="text"
+                className="form-control"
+                placeholder="+94 70 767 6576"
+                value={settings.bank_contact_phone}
+                onChange={set('bank_contact_phone')}
+              />
+            </FormField>
+          </div>
+        </SECTION_CARD>
+
+        {/* ─── Appearance ──────────────────────────────────────────────── */}
+        <SECTION_CARD icon="🎨" title="Appearance">
           <div className="form-group">
             <label className="form-label">Theme</label>
             <div style={{ display: 'flex', gap: 10 }}>
@@ -245,7 +445,7 @@ export default function SettingsPage() {
           </div>
         </SECTION_CARD>
 
-        {/* Ollama quick-start tip */}
+        {/* ─── Quick-start tip ─────────────────────────────────────────── */}
         <div style={{
           padding: '16px 20px',
           background: 'rgba(74, 144, 217, 0.08)',

@@ -82,6 +82,19 @@ export async function POST(request: NextRequest) {
               order: i,
               type: "custom" as const,
             }));
+
+            // Preserve any additional notes from analysis as a dedicated final section
+            proposal.additional_notes = analysis.additional_context || "";
+            if (proposal.additional_notes && proposal.additional_notes.trim()) {
+              proposal.sections.push({
+                id: `${proposalId}_additional_notes`,
+                title: "Additional Notes",
+                content: proposal.additional_notes,
+                order: proposal.sections.length,
+                type: "custom",
+              });
+            }
+
             proposal.status = "complete";
             proposal.updated_at = new Date().toISOString();
             await saveProposal(proposal);

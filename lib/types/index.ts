@@ -21,6 +21,10 @@ export interface ProjectAnalysis {
   missing_fields: string[];
   confidence_score: number;
   additional_context?: string;
+  locked_sections?: {
+    who_we_are?: string;
+    project_overview?: string;
+  };
 }
 
 export interface ProposalSection {
@@ -29,6 +33,15 @@ export interface ProposalSection {
   content: string;
   order: number;
   type:
+    | "who_we_are"
+    | "the_solution"
+    | "investment_ownership"
+    | "payment_milestones"
+    | "api_usage"
+    | "project_execution_flow"
+    | "agreement"
+    | "project_overview"
+    // Legacy types kept for compatibility
     | "executive_summary"
     | "problem_statement"
     | "proposed_solution"
@@ -41,6 +54,7 @@ export interface ProposalSection {
     | "conclusion"
     | "custom";
 }
+
 
 export type ProposalType = "business" | "technical" | "project";
 export type ProposalStatus = "draft" | "generating" | "complete" | "error";
@@ -156,9 +170,27 @@ export interface AppSettings {
   gemini_api_key?: string;
   openai_api_key?: string;
   default_proposal_type: ProposalType;
+  theme: "dark" | "light" | "system";
+
+  // Company profile
   company_name?: string;
   company_logo?: string;
-  theme: "dark" | "light" | "system";
+  company_registration?: string;
+  company_tagline?: string;
+  company_who_we_are?: string; // Default "Who We Are?" text used across all proposals
+
+  // Contact details
+  company_phone_pm?: string;       // Project Manager phone
+  company_phone_analyst?: string;  // Business Product Analyst phone
+  company_email?: string;
+  company_website?: string;
+
+  // Banking / payment details
+  bank_account_name?: string;
+  bank_name?: string;
+  bank_branch?: string;
+  bank_account_number?: string;
+  bank_contact_phone?: string;
 }
 
 export interface StreamEvent {

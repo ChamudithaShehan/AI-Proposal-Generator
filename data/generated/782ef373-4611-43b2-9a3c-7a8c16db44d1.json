@@ -1,0 +1,123 @@
+{
+  "id": "782ef373-4611-43b2-9a3c-7a8c16db44d1",
+  "created_at": "2026-06-07T15:13:02.446Z",
+  "updated_at": "2026-06-07T15:14:04.501Z",
+  "input_description": "200-bed hospital requires a robust patient management system with role-based access control and high availability.",
+  "analysis": {
+    "project_type": "Hospital Patient Management System",
+    "project_title": "200-Bed Hospital Patient Management & Scheduling Solution",
+    "industry": "Healthcare",
+    "modules": [
+      "Appointment Scheduling",
+      "Medical Records",
+      "Billing"
+    ],
+    "platform": [
+      "Web"
+    ],
+    "technologies": [
+      "Node.js",
+      "PostgreSQL",
+      "REST API",
+      "Role-Based Access Control (RBAC)"
+    ],
+    "estimated_users": 200,
+    "business_goals": [
+      "Streamline patient management",
+      "Improve appointment scheduling efficiency",
+      "Enhance billing accuracy"
+    ],
+    "functional_requirements": [
+      "Manage medical records",
+      "Schedule and manage appointments",
+      "Generate bills and invoices"
+    ],
+    "non_functional_requirements": [
+      "High availability (99.9% uptime)",
+      "Fast transaction processing (<2s)",
+      "Data backup and recovery",
+      "Role-based access control"
+    ],
+    "estimated_timeline": "1–2 weeks",
+    "estimated_budget": "$15,000–$90,000 USD",
+    "deliverables": [
+      "Web application",
+      "Admin dashboard",
+      "Patient management module",
+      "Billing module",
+      "Technical documentation",
+      "User training materials"
+    ],
+    "missing_fields": [
+      "existing_system_integration",
+      "deployment_preference",
+      "regulatory_requirements"
+    ],
+    "confidence_score": 0.85,
+    "additional_context": "200-bed hospital requires a robust patient management system with role-based access control and high availability."
+  },
+  "template_id": "erp_proposal",
+  "template_name": "Erp Proposal",
+  "proposal_type": "project",
+  "sections": [
+    {
+      "id": "4731c1cb-db3c-48d4-9af1-68c5e8054a7f",
+      "title": "Who We Are?",
+      "content": "At Braintisa, we do not simply build software; we build smart digital tools that help businesses manage their daily operations with more clarity, speed, and confidence. Founded on the principles of digital innovation, practical business understanding, and long-term reliability, our team focuses on creating custom systems that support real business workflows.\n\nWe believe that technology should simplify business operations, reduce manual work, and help teams make better decisions. Braintisa is officially registered under Company Registration Number: PV 00355124.",
+      "order": 0,
+      "type": "custom"
+    },
+    {
+      "id": "21aa529c-d28d-4ffe-a866-b134c014304a",
+      "title": "The Solution",
+      "content": "**The proposed solution will include the following:**\n\nAt Braintisa, we understand the importance of streamlining patient management and improving appointment scheduling efficiency for a 200-bed hospital. Our proposed solution aims to deliver a comprehensive Hospital Patient Management & Scheduling Solution that integrates Appointment Scheduling, Medical Records, and Billing modules.\n\n**Modules:**\n**Appointment Scheduling:** This module will enable seamless appointment booking and management, reducing wait times and improving patient flow.\n**Medical Records:** This module will provide secure access to patients' medical records, ensuring accurate and up-to-date information for healthcare professionals.\n**Billing:** This module will simplify billing processes by generating accurate invoices and managing payment processing.\n\nOur solution will deliver the following improvements:\n\n* **Improved patient satisfaction**: By streamlining appointment scheduling and providing easy access to medical records, we expect a significant increase in patient satisfaction.\n* **Enhanced operational efficiency**: Our solution will automate routine tasks, reducing administrative burdens on hospital staff and enabling them to focus on high-value activities.\n* **Better clinical decision-making**: With instant access to patient data and medical records, healthcare professionals can make informed decisions and provide more effective care.\n* **Reduced costs**: By minimizing errors and automating processes, our solution will help reduce costs associated with billing and paperwork.\n* **Scalability and reliability**: Our solution is designed for high availability (99.9% uptime) and fast transaction processing (<2s), ensuring that the hospital's patient management system can handle growing demands.\n* **Role-based access control**: Our solution will include robust RBAC, ensuring that only authorized personnel have access to sensitive patient information.\n\nBy implementing our proposed solution, Braintisa is confident that we can help the 200-bed hospital achieve its business goals and improve overall patient care.",
+      "order": 1,
+      "type": "custom"
+    },
+    {
+      "id": "94b6037e-caec-4a1d-b916-e098f67bda7c",
+      "title": "Investment & Ownership",
+      "content": "**Investment & Ownership**\n\nThe investment for this 200-Bed Hospital Patient Management & Scheduling Solution will cover all aspects of development, including planning, user interface design, backend development, database integration, testing, and deployment. Our comprehensive approach ensures a robust and scalable solution that meets the hospital's needs.\n\n✨ **Development Investment & Phased Approach**\n\nWe propose a phased approach to ensure timely delivery and effective allocation of resources. The project will be divided into two phases:\n\n| Project Phase | Module Package | Development Cost |\n| --- | --- | --- |\n| Phase 1 (Modules 1-3) | Appointment Scheduling, Medical Records, Billing | $30,000 - $45,000 USD (LKR 5,400,000 - 8,100,000) |\n| Phase 2 (Modules 4-6) | Patient Management Module, Admin Dashboard, Technical Documentation | $15,000 - $25,000 USD (LKR 2,700,000 - 4,500,000) |\n| **Total** |  | $45,000 - $70,000 USD (LKR 8,100,000 - 12,600,000) |\n\nAfter completion and final payment, Braintisa will transfer full ownership of all developed modules to the client. API usage costs, if applicable, are separate from development fees.\n\nBy investing in this comprehensive solution, Braintisa ensures that the hospital's patient management system is robust, scalable, and meets its specific needs.",
+      "order": 2,
+      "type": "custom"
+    },
+    {
+      "id": "6ce72159-dd49-476f-b7bb-1ad098fff413",
+      "title": "Proposed Payment Milestones",
+      "content": "**Proposed Payment Milestones**\n\nThe payment structure for this Hospital Patient Management & Scheduling Solution project will be based on a phased approach, with milestones defined and payments triggered upon successful completion of each phase. This ensures that both parties are aligned and satisfied with the progress made before proceeding to the next stage.\n\n| Milestone | Deliverable Linked to Payment | Timeline | Amount (LKR) |\n| --- | --- | --- | --- |\n| 1. Project Setup & Advance | Contract signing, commencement of Phase 1 | Before Project Kickoff | ~$3,000–$6,000 (20% of estimated budget) |\n| 2. Phase 1 Handover | Full delivery, testing, handover of core modules (Appointment Scheduling, Medical Records) | End of Week 2 (or agreed timeline) | ~$12,000–$24,000 (40% of estimated budget) |\n| 3. Phase 2 Advance | Commencement of Phase 2 / advanced features (Billing module, Role-Based Access Control) | Upon client approval | ~$6,000–$12,000 (20% of estimated budget) |\n| 4. Final Delivery | Final launch, testing, complete handover | TBD | ~$6,000–$12,000 (20% of estimated budget) |\n\n**Payment Notes & Bank Details**\n\n* **Account Name:** Imesh Dinil Dias Wiriththamulla\n* **Bank Name:** Bank of Ceylon\n* **Branch:** Dambagalla\n* **Account Number:** 84662228\n* **Financial Contact:** +94 70 767 6576\n\n**Payment Terms**\nPayments are due upon notification that the milestone deliverable is completed.",
+      "order": 3,
+      "type": "custom"
+    },
+    {
+      "id": "d9564c9e-52bb-48b8-b65c-2af856a124a8",
+      "title": "API Usage & Monthly Cost Estimation",
+      "content": "✨ API Usage & Monthly Cost Estimation\n\nTo deliver a comprehensive Hospital Patient Management System for Braintisa, we will leverage various third-party AI and external API services. The following APIs are essential for this project:\n\n✨ **Dialogflow** Cost\n| Usage | Estimated Cost |\n| --- | --- |\n| per request/call | $0.006 |\n| daily estimate | $1.80 |\n| monthly estimate | $54.00 |\n\n✨ **Google Cloud Natural Language API** Cost\n| Usage | Estimated Cost |\n| --- | --- |\n| per request/call | $0.0075 |\n| daily estimate | $2.25 |\n| monthly estimate | $67.50 |\n\nThese APIs will enable us to integrate natural language processing (NLP) capabilities, improve patient information retrieval, and enhance overall system functionality.\n\n✨ **Total Estimated API Cost**\n| Service | Monthly Estimate |\n| --- | --- |\n| Dialogflow | $54.00 |\n| Google Cloud Natural Language API | $67.50 |\n| Total | $121.50 |\n\nNote: The estimated costs are based on the current pricing models of these APIs and may vary as they evolve over time.\n\nThis section has provided a detailed breakdown of the required API services, their usage, and the estimated monthly cost for Braintisa's Hospital Patient Management System.",
+      "order": 4,
+      "type": "custom"
+    },
+    {
+      "id": "c54cdfac-88cd-427e-9f43-8253c84d3fa2",
+      "title": "Project Execution Flow",
+      "content": "**Project Execution Flow**\n\nIn executing our proposal for Braintisa's 200-Bed Hospital Patient Management & Scheduling Solution, we have outlined a clear development process that ensures a phased delivery approach. The project execution plan is structured into two phases, with Phase 1 focusing on the core modules and Phase 2 addressing advanced features upon client request.\n\n**Phase 1: Core Modules (2-Week Delivery)**\n\n1. **Requirement Confirmation**: We will confirm the scope, workflows, access levels, and final requirements to ensure a thorough understanding of the project's objectives.\n2. **UI/UX Planning**: Our team will design screens that align with Braintisa's current system style, maintaining a clean and user-friendly interface.\n3. **Module Development & Testing**: We will develop agreed enhancements, integrate them with existing workflows, and thoroughly test each module to ensure seamless functionality.\n\n**Phase 2: Advanced Features (Commences Only Upon Client Request)**\n\n1. **[Advanced Feature Type] Integration**: Once approved, we will integrate AI or advanced features into the system, ensuring a smooth connection with existing workflows.\n2. **Final Testing & Deployment**: A comprehensive testing phase will precede deployment to the live system, guaranteeing stability and reliability.\n\nWe are here to help Braintisa enhance its existing system with trust, clarity, and precision, streamlining patient management, improving appointment scheduling efficiency, and enhancing billing accuracy.",
+      "order": 5,
+      "type": "custom"
+    },
+    {
+      "id": "d7a55f3a-dc53-41a6-832e-5341722c0dd3",
+      "title": "Agreement",
+      "content": "The undersigned parties hereby agree to the terms, scope, and schedule outlined in this Project Proposal. Upon signing, this document constitutes the binding agreement.\n\nKey Terms Confirmed:\n\n• **Total Fixed Investment:** $15,000–$90,000 USD\n• **Phase 1 Duration:** 2 weeks from the agreed start date\n• **Phase 2 Duration:** To be scheduled upon client request after Phase 1 completion\n• **Architecture:** The proposed system will leverage a microservices architecture with Node.js, PostgreSQL, and REST API to ensure scalability and reliability.\n• **Scope:** This project entails the development of the Hospital Patient Management & Scheduling Solution, comprising modules such as Appointment Scheduling, Medical Records, and Billing.\n\n---\n\n**For Braintisa:**\nSigned: ____________________  \nName: Imesh Dinil Dias Wiriththamulla\nTitle: CEO\nDate: ______________________________________\n\n**For the Client:**\nSigned: ____________________  \nName: _______________________________________\nTitle: ______________________________________\nDate: ______________________________________",
+      "order": 6,
+      "type": "custom"
+    },
+    {
+      "id": "782ef373-4611-43b2-9a3c-7a8c16db44d1_additional_notes",
+      "title": "Additional Notes",
+      "content": "200-bed hospital requires a robust patient management system with role-based access control and high availability.",
+      "order": 7,
+      "type": "custom"
+    }
+  ],
+  "status": "complete",
+  "followup_answers": {},
+  "additional_notes": "200-bed hospital requires a robust patient management system with role-based access control and high availability."
+}

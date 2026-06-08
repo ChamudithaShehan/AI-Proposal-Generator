@@ -29,14 +29,23 @@ export default function HistoryPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
-  const load = () => {
-    setLoading(true);
-    fetch('/api/proposals')
-      .then((r) => r.json())
-      .then((d) => { setProposals(d.proposals || []); setLoading(false); });
-  };
+  // load helper removed — initial load performed in useEffect
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const r = await fetch('/api/proposals');
+        const d = await r.json();
+        if (!mounted) return;
+        setProposals(d.proposals || []);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this proposal? This cannot be undone.')) return;

@@ -1,5 +1,6 @@
 import { generateTextStream } from "./ollama-client";
 import { buildGeneratePrompt, SECTION_DEFINITIONS } from "./prompts/generate-prompt";
+import { loadSettings } from "../storage/file-store";
 import type {
   ProjectAnalysis,
   ProposalType,
@@ -8,60 +9,76 @@ import type {
 } from "../types";
 import { v4 as uuidv4 } from "uuid";
 
-// Sections to include based on proposal type
-const PROPOSAL_SECTIONS: Record<ProposalType, string[]> = {
-  business: [
-    "executive_summary",
-    "problem_statement",
-    "proposed_solution",
-    "features",
-    "timeline",
-    "budget",
-    "deliverables",
-    "maintenance",
-    "conclusion",
-  ],
-  technical: [
-    "executive_summary",
-    "problem_statement",
-    "proposed_solution",
-    "features",
-    "technical_architecture",
-    "timeline",
-    "deliverables",
-    "maintenance",
-    "conclusion",
-  ],
-  project: [
-    "executive_summary",
-    "problem_statement",
-    "proposed_solution",
-    "features",
-    "technical_architecture",
-    "timeline",
-    "budget",
-    "deliverables",
-    "maintenance",
-    "conclusion",
-  ],
-};
+// ─── All proposal types use the same 7-section reference structure ───────────
 
-// ─── Streaming generator ────────────────────────────────────────────────────
+const PROPOSAL_SECTIONS: string[] = [
+  "who_we_are",
+  "the_solution",
+  "investment_ownership",
+  "payment_milestones",
+  "api_usage",
+  "project_execution_flow",
+  "agreement",
+];
+
+// ─── Streaming generator ─────────────────────────────────────────────────────
 
 export async function* generateProposalStream(
   analysis: ProjectAnalysis,
   proposalType: ProposalType,
   followupAnswers?: Record<string, string>
 ): AsyncGenerator<StreamEvent> {
-  const sectionTypes = PROPOSAL_SECTIONS[proposalType];
+  // Load settings to pass company/bank details into prompts
+  const settings = await loadSettings();
+  const settingsContext = {
+    company_name: settings.company_name,
+    company_registration: settings.company_registration,
+    company_who_we_are: settings.company_who_we_are,
+    bank_account_name: settings.bank_account_name,
+    bank_name: settings.bank_name,
+    bank_branch: settings.bank_branch,
+    bank_account_number: settings.bank_account_number,
+    bank_contact_phone: settings.bank_contact_phone,
+    company_phone_pm: settings.company_phone_pm,
+    company_phone_analyst: settings.company_phone_analyst,
+    company_email: settings.company_email,
+    company_website: settings.company_website,
+  };
 
-  for (const sectionType of sectionTypes) {
+  // ── "Who We Are?" — use locked or settings default ──────────────────────
+  const whoWeAreContent =
+    analysis.locked_sections?.who_we_are?.trim() ||
+    settings.company_who_we_are?.trim() ||
+    null;
+
+  if (whoWeAreContent) {
+    const whoId = uuidv4();
+    yield { type: "section_start", section_id: whoId, section_title: "Who We Are?" };
+    yield { type: "section_chunk", section_id: whoId, chunk: whoWeAreContent };
+    yield { type: "section_end", section_id: whoId, section_title: "Who We Are?" };
+  }
+
+  // ── "Project Overview" locked section (if present) ───────────────────────
+  const projectOverviewContent = analysis.locked_sections?.project_overview?.trim();
+  if (projectOverviewContent) {
+    const poId = uuidv4();
+    yield { type: "section_start", section_id: poId, section_title: "Project Overview" };
+    yield { type: "section_chunk", section_id: poId, chunk: projectOverviewContent };
+    yield { type: "section_end", section_id: poId, section_title: "Project Overview" };
+  }
+
+  // ── Generate remaining sections via AI ───────────────────────────────────
+  const sectionsToGenerate =
+    whoWeAreContent
+      ? PROPOSAL_SECTIONS.filter((s) => s !== "who_we_are")
+      : PROPOSAL_SECTIONS;
+
+  for (const sectionType of sectionsToGenerate) {
     const sectionDef = SECTION_DEFINITIONS[sectionType];
     if (!sectionDef) continue;
 
     const sectionId = uuidv4();
 
-    // Signal section start
     yield {
       type: "section_start",
       section_id: sectionId,
@@ -72,18 +89,13 @@ export async function* generateProposalStream(
       sectionType,
       analysis,
       proposalType,
-      followupAnswers
+      followupAnswers,
+      settingsContext
     );
 
     try {
-      let fullContent = "";
       for await (const chunk of generateTextStream(prompt)) {
-        fullContent += chunk;
-        yield {
-          type: "section_chunk",
-          section_id: sectionId,
-          chunk,
-        };
+        yield { type: "section_chunk", section_id: sectionId, chunk };
       }
 
       yield {
@@ -111,11 +123,57 @@ export async function generateProposalSections(
   followupAnswers?: Record<string, string>
 ): Promise<ProposalSection[]> {
   const { generateText } = await import("./ollama-client");
-  const sectionTypes = PROPOSAL_SECTIONS[proposalType];
+  const settings = await loadSettings();
+  const settingsContext = {
+    company_name: settings.company_name,
+    company_registration: settings.company_registration,
+    company_who_we_are: settings.company_who_we_are,
+    bank_account_name: settings.bank_account_name,
+    bank_name: settings.bank_name,
+    bank_branch: settings.bank_branch,
+    bank_account_number: settings.bank_account_number,
+    bank_contact_phone: settings.bank_contact_phone,
+    company_phone_pm: settings.company_phone_pm,
+    company_phone_analyst: settings.company_phone_analyst,
+    company_email: settings.company_email,
+    company_website: settings.company_website,
+  };
+
   const sections: ProposalSection[] = [];
 
-  for (let i = 0; i < sectionTypes.length; i++) {
-    const sectionType = sectionTypes[i];
+  // Who We Are — settings default or locked
+  const whoWeAreContent =
+    analysis.locked_sections?.who_we_are?.trim() ||
+    settings.company_who_we_are?.trim() ||
+    null;
+
+  if (whoWeAreContent) {
+    sections.push({
+      id: uuidv4(),
+      title: "Who We Are?",
+      content: whoWeAreContent,
+      order: sections.length,
+      type: "custom",
+    });
+  }
+
+  // Project Overview locked section
+  if (analysis.locked_sections?.project_overview?.trim()) {
+    sections.push({
+      id: uuidv4(),
+      title: "Project Overview",
+      content: analysis.locked_sections.project_overview.trim(),
+      order: sections.length,
+      type: "custom",
+    });
+  }
+
+  const sectionsToGenerate =
+    whoWeAreContent
+      ? PROPOSAL_SECTIONS.filter((s) => s !== "who_we_are")
+      : PROPOSAL_SECTIONS;
+
+  for (const sectionType of sectionsToGenerate) {
     const sectionDef = SECTION_DEFINITIONS[sectionType];
     if (!sectionDef) continue;
 
@@ -123,7 +181,8 @@ export async function generateProposalSections(
       sectionType,
       analysis,
       proposalType,
-      followupAnswers
+      followupAnswers,
+      settingsContext
     );
 
     const content = await generateText(prompt);
@@ -132,7 +191,7 @@ export async function generateProposalSections(
       id: uuidv4(),
       title: sectionDef.title,
       content,
-      order: i,
+      order: sections.length,
       type: sectionType as ProposalSection["type"],
     });
   }

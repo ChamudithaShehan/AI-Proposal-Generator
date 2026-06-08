@@ -1,6 +1,20 @@
 {
-  // "ai_provider": "gemini",
-  // "default_proposal_type": "business",
-  // "theme": "light",
-  // "gemini_api_key": ""
+  "ai_provider": "ollama",
+  "default_proposal_type": "business",
+  "theme": "dark",
+  "ollama_model": "llama3",
+  "ollama_host": "http://localhost:11434",
+  "company_name": "Braintisa",
+  "company_registration": "PV 00355124",
+  "company_tagline": "Innovation Meets Excellence",
+  "company_who_we_are": "At Braintisa, we do not simply build software; we build smart digital tools that help businesses manage their daily operations with more clarity, speed, and confidence. Founded on the principles of digital innovation, practical business understanding, and long-term reliability, our team focuses on creating custom systems that support real business workflows.\n\nWe believe that technology should simplify business operations, reduce manual work, and help teams make better decisions. Braintisa is officially registered under Company Registration Number: PV 00355124.",
+  "company_phone_pm": "+94 70 294 0593",
+  "company_phone_analyst": "+94 70 511 7762",
+  "company_email": "support@braintisa.com",
+  "company_website": "https://www.braintisa.com",
+  "bank_account_name": "Imesh Dinil Dias Wiriththamulla",
+  "bank_name": "Bank of Ceylon",
+  "bank_branch": "Dambagalla",
+  "bank_account_number": "84662228",
+  "bank_contact_phone": "+94 70 767 6576"
 }

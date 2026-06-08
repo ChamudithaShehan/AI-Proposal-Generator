@@ -7,17 +7,21 @@ import type { AnalyzeResponse } from "../../../lib/types";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { description, additional_notes } = body;
+    const { description, additional_notes, analysis: editedAnalysis } = body;
 
-    if (!description?.trim()) {
-      return NextResponse.json(
-        { error: "Project description is required" },
-        { status: 400 }
-      );
+    let analysis;
+    if (editedAnalysis) {
+      analysis = editedAnalysis;
+    } else {
+      if (!description?.trim()) {
+        return NextResponse.json(
+          { error: "Project description is required" },
+          { status: 400 }
+        );
+      }
+      // Step 1: AI analysis
+      analysis = await analyzeDescription(description, additional_notes);
     }
-
-    // Step 1: AI analysis
-    const analysis = await analyzeDescription(description, additional_notes);
 
     // Step 2: Template recommendation
     const { recommended_templates } = await selectTemplate(analysis);

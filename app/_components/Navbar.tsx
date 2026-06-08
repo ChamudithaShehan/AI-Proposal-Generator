@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
-import { useState } from 'react';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -16,7 +15,6 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <nav className="navbar" role="navigation" aria-label="Main navigation">

@@ -1,7 +1,7 @@
 import { runRuleEngine } from "./rule-engine";
 import { loadRules, listTemplates } from "../storage/file-store";
 import { PATHS } from "../storage/paths";
-import type { Rule, ProjectAnalysis, Template, TemplateRecommendation } from "../types";
+import type { Rule, ProjectAnalysis, TemplateRecommendation } from "../types";
 
 // Keyword-based scoring for template matching
 const TEMPLATE_KEYWORDS: Record<string, string[]> = {

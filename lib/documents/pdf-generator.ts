@@ -1,204 +1,321 @@
-import type { Proposal } from "../types";
+import type { Proposal, AppSettings } from "../types";
 
 /**
- * Generates a styled HTML representation of the proposal for PDF conversion.
- * This HTML is returned to the client, which uses the browser's print API
- * or jsPDF to render a PDF.
+ * Generates a styled HTML representation of the proposal matching the
+ * reference Canva design (dark navy + gold), for browser-side PDF printing.
+ * No AI branding, no markdown artifacts.
  */
-export function generateProposalHTML(proposal: Proposal): string {
+export function generateProposalHTML(proposal: Proposal, settings?: AppSettings): string {
   const date = new Date(proposal.created_at).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
 
-  const sectionsHTML = proposal.sections
+  const companyName = settings?.company_name || "Our Company";
+  const tagline     = settings?.company_tagline || "";
+  const clientName  = proposal.analysis.client_name || proposal.analysis.company_name || "";
+  const email       = settings?.company_email || "";
+  const website     = settings?.company_website || "";
+  const phonePM     = settings?.company_phone_pm || "";
+  const phoneBA     = settings?.company_phone_analyst || "";
+
+  // ── Table of Contents ─────────────────────────────────────────────────────
+  const tocItems = proposal.sections
     .map(
-      (section) => `
+      (sec, i) => `
+        <div class="toc-row">
+          <span class="toc-num">${String(i + 1).padStart(2, "0")}.</span>
+          <span class="toc-label">${escapeHtml(sec.title)}</span>
+        </div>`
+    )
+    .join("");
+
+  // ── Sections HTML ─────────────────────────────────────────────────────────
+  const sectionsHTML = proposal.sections
+    .map((section) => {
+      const isAgreement =
+        section.type === "agreement" ||
+        section.title.toLowerCase().includes("agreement");
+
+      const signatureBlock = isAgreement
+        ? `
+        <div class="sig-grid">
+          <div class="sig-block">
+            <h4>For ${escapeHtml(companyName)}:</h4>
+            <div class="sig-line">Signed:</div>
+            <div class="sig-line">Name:</div>
+            <div class="sig-line">Title:</div>
+            <div class="sig-line">Date:</div>
+          </div>
+          <div class="sig-block">
+            <h4>For the Client:</h4>
+            <div class="sig-line">Signed:</div>
+            <div class="sig-line">Name:</div>
+            <div class="sig-line">Title:</div>
+            <div class="sig-line">Date:</div>
+          </div>
+        </div>`
+        : "";
+
+      return `
     <div class="section">
       <div class="section-header">
-        <h2>${section.title.toUpperCase()}</h2>
+        <h2>${escapeHtml(section.title)}</h2>
+        <div class="section-accent"></div>
       </div>
       <div class="section-content">
         ${markdownToHTML(section.content)}
+        ${signatureBlock}
       </div>
-    </div>
-  `
-    )
+    </div>`;
+    })
     .join("");
+
+  // ── Contact rows ──────────────────────────────────────────────────────────
+  const contactRows = [
+    phonePM  ? `<div class="contact-row">${escapeHtml(phonePM)}<span class="contact-role">— Project Manager</span></div>` : "",
+    phoneBA  ? `<div class="contact-row">${escapeHtml(phoneBA)}<span class="contact-role">— Business Product Analyst</span></div>` : "",
+    email    ? `<div class="contact-row">${escapeHtml(email)}</div>` : "",
+    website  ? `<div class="contact-row"><a href="${escapeHtml(website)}" class="contact-link">${escapeHtml(website)}</a></div>` : "",
+  ].filter(Boolean).join("");
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>${proposal.analysis.project_title} — Proposal</title>
+<title>${escapeHtml(proposal.analysis.project_title)} — Proposal</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-  
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
+
   body {
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
     font-size: 10.5pt;
-    color: #1a1a2e;
+    color: #2D3748;
     background: #fff;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
+  /* ── Cover Page ─────────────────────────────── */
   .cover-page {
     page-break-after: always;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding: 60px 80px;
+    padding: 0;
     position: relative;
-    background: linear-gradient(135deg, #1E3A5F 0%, #0d1f3c 100%);
-    color: white;
+    background: #fff;
+  }
+
+  .cover-bar-dark { background: #0D1B2A; height: 12px; width: 100%; }
+  .cover-bar-gold { background: #C6A664; height: 5px; width: 100%; }
+
+  .cover-body {
+    padding: 60px 80px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
   }
 
-  .cover-accent { width: 80px; height: 6px; background: #4A90D9; margin-bottom: 48px; border-radius: 3px; }
-  
-  .cover-title { font-size: 38pt; font-weight: 700; line-height: 1.2; margin-bottom: 16px; color: #fff; }
-  
-  .cover-subtitle { font-size: 18pt; color: #4A90D9; font-weight: 600; margin-bottom: 8px; }
-  
-  .cover-meta-row { font-size: 11pt; color: rgba(255,255,255,0.7); margin-bottom: 40px; }
-  
-  .cover-divider { height: 2px; background: #4A90D9; margin: 32px 0; opacity: 0.5; }
-  
-  .cover-info { display: grid; gap: 12px; }
-  
-  .cover-info-row { font-size: 11pt; }
-  .cover-info-row .label { font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; font-size: 9pt; letter-spacing: 0.5px; }
-  .cover-info-row .value { color: #fff; font-size: 11pt; margin-top: 2px; }
-
-  .cover-confidential {
-    position: absolute;
-    bottom: 40px;
-    left: 80px;
-    right: 80px;
-    font-size: 8.5pt;
-    color: rgba(255,255,255,0.4);
-    font-style: italic;
-    text-align: center;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding-top: 16px;
+  .cover-badge {
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #C6A664;
+    margin-bottom: 16px;
   }
 
+  .cover-title {
+    font-size: 38pt;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0D1B2A;
+    margin-bottom: 12px;
+  }
+
+  .cover-subtitle {
+    font-size: 12pt;
+    color: #718096;
+    margin-bottom: 48px;
+  }
+
+  .cover-divider {
+    height: 3px;
+    background: linear-gradient(90deg, #C6A664 0%, transparent 100%);
+    width: 120px;
+    margin-bottom: 36px;
+    border-radius: 2px;
+  }
+
+  .cover-meta { display: flex; flex-direction: column; gap: 10px; }
+  .cover-meta-row { font-size: 11pt; }
+  .cover-meta-row .label { font-weight: 600; color: #718096; }
+  .cover-meta-row .value { color: #0D1B2A; font-weight: 600; }
+
+  /* ── Table of Contents ─────────────────────── */
+  .toc-page {
+    page-break-after: always;
+    padding: 60px 80px;
+    min-height: 60vh;
+  }
+
+  .toc-heading {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #1B3A4B;
+    margin-bottom: 6px;
+  }
+  .toc-accent { height: 3px; background: #C6A664; width: 80px; border-radius: 2px; margin-bottom: 40px; }
+
+  .toc-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F3F4F6;
+  }
+
+  .toc-num { font-size: 11pt; font-weight: 700; color: #C6A664; min-width: 30px; }
+  .toc-label { font-size: 11pt; color: #1B3A4B; font-weight: 500; }
+
+  /* ── Document Body ──────────────────────────── */
   .document-body { padding: 48px 72px; }
 
-  .section { margin-bottom: 40px; page-break-inside: avoid; }
-
-  .section-header {
-    background: linear-gradient(90deg, #1E3A5F, #2d5a8e);
-    color: white;
-    padding: 14px 20px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-  }
+  .section { margin-bottom: 48px; }
 
   .section-header h2 {
-    font-size: 12pt;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #fff;
+    font-size: 17pt;
+    font-weight: 800;
+    color: #1B3A4B;
+    margin-bottom: 8px;
   }
 
-  .section-content { padding: 0 4px; }
+  .section-accent {
+    height: 3px;
+    background: linear-gradient(90deg, #C6A664 0%, rgba(198,166,100,0.12) 100%);
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
 
   .section-content p { margin-bottom: 12px; font-size: 10.5pt; line-height: 1.7; }
+  .section-content h3 { font-size: 12pt; font-weight: 700; color: #1B3A4B; margin: 24px 0 8px; }
 
-  .section-content h3 { font-size: 11.5pt; font-weight: 600; color: #1E3A5F; margin: 20px 0 8px; }
-
-  .section-content ul { padding-left: 24px; margin-bottom: 12px; }
-  .section-content ul li { margin-bottom: 5px; font-size: 10.5pt; line-height: 1.6; }
-
-  .section-content ol { padding-left: 24px; margin-bottom: 12px; }
+  .section-content ul { padding-left: 22px; margin-bottom: 14px; }
+  .section-content ul li { margin-bottom: 5px; font-size: 10.5pt; line-height: 1.65; }
+  .section-content ol { padding-left: 22px; margin-bottom: 14px; }
   .section-content ol li { margin-bottom: 5px; font-size: 10.5pt; }
 
-  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 10pt; }
-  th { background: #1E3A5F; color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
-  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  tr:hover td { background: #EEF2FF; }
+  strong { font-weight: 700; color: #1B3A4B; }
+  em { font-style: italic; color: #718096; }
 
-  strong { font-weight: 600; color: #1E3A5F; }
+  /* ── Signatures ────────────────────────────── */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 36px;
+  }
 
-  .signature-section { margin-top: 60px; padding-top: 30px; border-top: 2px solid #e2e8f0; }
-  
-  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 30px; }
-  
-  .sig-block h4 { font-size: 11pt; font-weight: 600; color: #1E3A5F; margin-bottom: 40px; }
-  
-  .sig-line { border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 8px; font-size: 9.5pt; color: #666; }
+  .sig-block h4 { font-size: 11pt; font-weight: 700; color: #1B3A4B; margin-bottom: 28px; }
 
+  .sig-line {
+    border-bottom: 1px solid #9CA3AF;
+    padding-bottom: 6px;
+    margin-bottom: 18px;
+    font-size: 9.5pt;
+    color: #718096;
+  }
+
+  /* ── Closing ───────────────────────────────── */
+  .closing-page {
+    page-break-before: always;
+    min-height: 70vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .closing-bar-dark { background: #0D1B2A; height: 12px; }
+  .closing-bar-gold { background: #C6A664; height: 5px; }
+  .closing-body { padding: 60px 80px; flex: 1; }
+
+  .closing-tagline { font-size: 24pt; font-weight: 800; color: #1B3A4B; margin-bottom: 8px; }
+  .closing-sub { font-size: 14pt; color: #C6A664; font-weight: 600; margin-bottom: 36px; }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 11pt;
+    color: #2D3748;
+  }
+  .contact-role { color: #9CA3AF; font-size: 9.5pt; margin-left: 6px; }
+  .contact-link { color: #C6A664; text-decoration: none; font-weight: 600; }
+
+  .thankyou {
+    margin-top: 60px;
+    font-size: 26pt;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: #1B3A4B;
+  }
+
+  /* ── Print ─────────────────────────────────── */
   @media print {
-    .cover-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .section-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cover-bar-dark, .cover-bar-gold,
+    .closing-bar-dark, .closing-bar-gold,
+    .section-accent, .toc-accent {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .section { page-break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<!-- Cover Page -->
+<!-- Cover -->
 <div class="cover-page">
-  <div class="cover-accent"></div>
-  <div class="cover-title">${proposal.analysis.project_title || "Business Proposal"}</div>
-  <div class="cover-subtitle">${proposal.proposal_type.charAt(0).toUpperCase() + proposal.proposal_type.slice(1)} Proposal</div>
-  <div class="cover-meta-row">${proposal.analysis.industry} &middot; ${proposal.analysis.project_type}</div>
-  <div class="cover-divider"></div>
-  <div class="cover-info">
-    <div class="cover-info-row">
-      <div class="label">Prepared For</div>
-      <div class="value">${proposal.analysis.client_name || proposal.analysis.company_name || "[Client Name]"}</div>
+  <div class="cover-bar-dark"></div>
+  <div class="cover-bar-gold"></div>
+  <div class="cover-body">
+    <div class="cover-badge">Proposal</div>
+    <div class="cover-title">${escapeHtml(proposal.analysis.project_title || "Project Proposal")}</div>
+    <div class="cover-subtitle">${escapeHtml(proposal.analysis.industry)} &middot; ${escapeHtml(proposal.analysis.project_type)}</div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      ${clientName ? `<div class="cover-meta-row"><span class="label">Prepared for: </span><span class="value">${escapeHtml(clientName)}</span></div>` : ""}
+      <div class="cover-meta-row"><span class="label">Prepared by: </span><span class="value">${escapeHtml(companyName)}${tagline ? ` — ${escapeHtml(tagline)}` : ""}</span></div>
+      <div class="cover-meta-row"><span class="label">Date: </span><span class="value">${date}</span></div>
     </div>
-    <div class="cover-info-row">
-      <div class="label">Prepared By</div>
-      <div class="value">ProposalAI System</div>
-    </div>
-    <div class="cover-info-row">
-      <div class="label">Date</div>
-      <div class="value">${date}</div>
-    </div>
-    <div class="cover-info-row">
-      <div class="label">Document Status</div>
-      <div class="value" style="color:#ff6b6b;">Confidential</div>
-    </div>
-  </div>
-  <div class="cover-confidential">
-    CONFIDENTIALITY NOTICE: This document contains proprietary and confidential information intended solely for the addressed recipient. 
-    Any reproduction or distribution without written consent is strictly prohibited.
   </div>
 </div>
 
-<!-- Proposal Body -->
+<!-- Table of Contents -->
+<div class="toc-page">
+  <div class="toc-heading">Table of Contents</div>
+  <div class="toc-accent"></div>
+  ${tocItems}
+</div>
+
+<!-- Sections -->
 <div class="document-body">
   ${sectionsHTML}
-  
-  <!-- Signature Section -->
-  <div class="signature-section">
-    <div class="section-header">
-      <h2>AUTHORIZATION &amp; SIGNATURES</h2>
-    </div>
-    <p style="margin-bottom: 24px; font-size: 10.5pt;">By signing below, both parties acknowledge and agree to the terms outlined in this proposal document.</p>
-    <div class="sig-grid">
-      <div class="sig-block">
-        <h4>Client Representative</h4>
-        <div class="sig-line">Signature: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Name: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Title: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Date: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-      </div>
-      <div class="sig-block">
-        <h4>Service Provider</h4>
-        <div class="sig-line">Signature: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Name: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Title: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-        <div class="sig-line">Date: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-      </div>
-    </div>
+</div>
+
+<!-- Closing -->
+<div class="closing-page">
+  <div class="closing-bar-dark"></div>
+  <div class="closing-bar-gold"></div>
+  <div class="closing-body">
+    <div class="closing-tagline">Let's Work Together</div>
+    <div class="closing-sub">Contact Us</div>
+    ${contactRows}
+    <div class="thankyou">T H A N K&nbsp;&nbsp;Y O U .</div>
   </div>
 </div>
 
@@ -206,14 +323,51 @@ export function generateProposalHTML(proposal: Proposal): string {
 </html>`;
 }
 
-// ─── Simple markdown → HTML converter ──────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function markdownToHTML(md: string): string {
-  let html = md
-    // Escape HTML entities first
+function escapeHtml(text: string): string {
+  return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Strips any leftover markdown table artifacts from AI output.
+ */
+function sanitizeContent(text: string): string {
+  return text
+    .split("\n")
+    .filter((line) => {
+      const t = line.trim();
+      // Remove pure separator rows: |---|---|
+      if (/^\|[\s\-:]+\|$/.test(t)) return false;
+      if (/^\|(\s*-+\s*\|)+\s*$/.test(t)) return false;
+      if (/^[\|\-\s:]+$/.test(t) && t.includes("|")) return false;
+      return true;
+    })
+    .join("\n");
+}
+
+function markdownToHTML(rawMd: string): string {
+  const md = sanitizeContent(rawMd);
+
+  let html = md
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  // Convert any remaining pipe-table rows to bullet points
+  html = html.replace(/^\|(.+)\|$/gm, (_match, inner) => {
+    const cells = inner.split("|").map((c: string) => c.trim()).filter(Boolean);
+    if (cells.length > 0) {
+      return `<li>${cells.join(" — ")}</li>`;
+    }
+    return "";
+  });
+
+  html = html
     // Headers
     .replace(/^### (.+)$/gm, "<h3>$1</h3>")
     .replace(/^## (.+)$/gm, "<h3>$1</h3>")
@@ -221,35 +375,13 @@ function markdownToHTML(md: string): string {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     // Italic
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    // Tables
-    .replace(
-      /(\|.+\|\n)((?:\|[-:]+)+\|?\n)((?:\|.+\|\n?)*)/g,
-      (match, header, separator, body) => {
-        const headers = header
-          .split("|")
-          .filter((c: string) => c.trim())
-          .map((c: string) => `<th>${c.trim()}</th>`)
-          .join("");
-        const rows = body
-          .trim()
-          .split("\n")
-          .map(
-            (row: string) =>
-              "<tr>" +
-              row
-                .split("|")
-                .filter((c: string) => c.trim())
-                .map((c: string) => `<td>${c.trim()}</td>`)
-                .join("") +
-              "</tr>"
-          )
-          .join("\n");
-        return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
-      }
-    )
+    // Horizontal rules
+    .replace(/^---+$/gm, "")
     // Unordered lists
-    .replace(/^- (.+)$/gm, "<li>$1</li>")
+    .replace(/^[-*] (.+)$/gm, "<li>$1</li>")
     .replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`)
+    // Numbered lists
+    .replace(/^\d+\. (.+)$/gm, "<li>$1</li>")
     // Paragraphs
     .replace(/\n\n(.+)/g, "<p>$1</p>")
     .replace(/^(?!<[huptl]|<\/|$)(.+)$/gm, "<p>$1</p>")
