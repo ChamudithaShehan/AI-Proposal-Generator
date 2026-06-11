@@ -1,4 +1,4 @@
-import { generateJSON } from "./ollama-client";
+import { getAIClient } from "./ai-client-factory";
 import { buildAnalyzePrompt } from "./prompts/analyze-prompt";
 import type { ProjectAnalysis } from "../types";
 
@@ -119,8 +119,9 @@ export async function analyzeDescription(
 ): Promise<ProjectAnalysis> {
   const prompt = buildAnalyzePrompt(description, additionalNotes);
 
+  const client = await getAIClient();
   const raw = await withRetry(
-    () => generateJSON<Partial<ProjectAnalysis>>(prompt),
+    () => client.generateJSON<Partial<ProjectAnalysis>>(prompt),
     3,
     1000
   );

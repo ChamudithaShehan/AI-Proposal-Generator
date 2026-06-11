@@ -13,9 +13,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   'AI & ML': '🧠',
   'Academic': '🎓',
   'Quotation': '📄',
+  'General': '📋',
 };
-
-const CATEGORIES = ['All', 'Enterprise Software', 'Business Software', 'Mobile Development', 'Web Development', 'Operations Software', 'AI & ML', 'Academic', 'Quotation'];
 
 export default function TemplatesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -23,15 +22,55 @@ export default function TemplatesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
 
-  useEffect(() => {
+  // Upload state
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+
+  const fetchTemplates = () => {
     fetch('/api/templates')
       .then((r) => r.json())
       .then((d) => { setTemplates(d.templates || []); setLoading(false); });
+  };
+
+  useEffect(() => {
+    fetchTemplates();
   }, []);
+
+  const handleFileUpload = async (file: File) => {
+    setUploading(true);
+    setUploadError('');
+    setUploadSuccess(false);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/templates/import', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to import template');
+      }
+
+      setUploadSuccess(true);
+      fetchTemplates();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to upload file');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const filtered = selectedCategory === 'All'
     ? templates
     : templates.filter((t) => t.category === selectedCategory);
+
+  // Dynamically resolve category options
+  const categoriesList = ['All', ...Array.from(new Set(templates.map((t) => t.category)))];
 
   return (
     <div className="page-wrapper">
@@ -50,9 +89,70 @@ export default function TemplatesPage() {
           </Link>
         </div>
 
+        {/* Template Import Section */}
+        <div className="card" style={{ marginBottom: 32, padding: 24, border: '1px dashed var(--border-strong)', background: 'var(--accent-glow)' }}>
+          <h2 style={{ fontSize: '1rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-display)' }}>
+            📥 Import Your Company Template
+          </h2>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
+            Upload an existing company proposal document (Word .docx, PDF, or .txt). The AI will analyze your formatting style, section structures, and color themes, creating a custom template and matching Style Profile.
+          </p>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <label style={{
+              flex: 1, height: 100, border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer', background: 'var(--bg-elevated)', transition: 'border-color var(--transition-fast)'
+            }}
+            onDragOver={(e) => { e.preventDefault(); }}
+            onDrop={async (e) => {
+              e.preventDefault();
+              if (e.dataTransfer.files?.[0]) {
+                handleFileUpload(e.dataTransfer.files[0]);
+              }
+            }}
+            >
+              <input
+                type="file"
+                accept=".docx,.pdf,.txt"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  if (e.target.files?.[0]) {
+                    handleFileUpload(e.target.files[0]);
+                  }
+                }}
+                disabled={uploading}
+              />
+              {uploading ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="animate-spin" style={{ display: 'inline-block', width: 16, height: 16, border: '2px solid var(--accent)', borderTopColor: 'transparent', borderRadius: '50%' }} />
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>AI is learning document styles and structure...</span>
+                </div>
+              ) : (
+                <>
+                  <span style={{ fontSize: '1.5rem', marginBottom: 4 }}>📄</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Drag & drop or click to browse (PDF, DOCX, TXT)</span>
+                </>
+              )}
+            </label>
+          </div>
+
+          {uploadError && (
+            <div style={{ marginTop: 12, padding: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 'var(--radius-md)', color: 'var(--error)', fontSize: '0.8rem' }}>
+              ⚠️ {uploadError}
+            </div>
+          )}
+
+          {uploadSuccess && (
+            <div style={{ marginTop: 12, padding: 10, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 'var(--radius-md)', color: 'var(--success)', fontSize: '0.8rem' }}>
+              ✓ Template and style profile learned and added successfully!
+            </div>
+          )}
+        </div>
+
         {/* Category Filter */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 32 }}>
-          {CATEGORIES.map((cat) => (
+          {categoriesList.map((cat) => (
             <button
               key={cat}
               id={`filter-${cat.toLowerCase().replace(/\s+/g, '-')}`}
@@ -213,7 +313,7 @@ export default function TemplatesPage() {
                 </div>
               </div>
 
-              <Link href="/generator" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} id="modal-use-btn">
+              <Link href={`/generator?template=${previewTemplate.id}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} id="modal-use-btn">
                 Use This Template →
               </Link>
             </div>

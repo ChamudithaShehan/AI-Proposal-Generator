@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/generator', label: 'Generator' },
   { href: '/templates', label: 'Templates' },
+  { href: '/kb', label: 'Knowledge Base' },
   { href: '/history', label: 'History' },
   { href: '/settings', label: 'Settings' },
 ];

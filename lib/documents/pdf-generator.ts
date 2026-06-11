@@ -1,11 +1,12 @@
 import type { Proposal, AppSettings } from "../types";
+import { getStyleProfile } from "../storage/file-store";
 
 /**
  * Generates a styled HTML representation of the proposal matching the
- * reference Canva design (dark navy + gold), for browser-side PDF printing.
+ * learned Canva design or default branding, for browser-side PDF printing.
  * No AI branding, no markdown artifacts.
  */
-export function generateProposalHTML(proposal: Proposal, settings?: AppSettings): string {
+export async function generateProposalHTML(proposal: Proposal, settings?: AppSettings): Promise<string> {
   const date = new Date(proposal.created_at).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -19,6 +20,17 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
   const website     = settings?.company_website || "";
   const phonePM     = settings?.company_phone_pm || "";
   const phoneBA     = settings?.company_phone_analyst || "";
+
+  // ── Load style profile based on template id ──────────────────────────────
+  const styleProfile = proposal.template_id ? await getStyleProfile(proposal.template_id) : null;
+  const primaryColor = styleProfile?.primary_color || "#0A1628";
+  const secondaryColor = styleProfile?.secondary_color || "#D4AF37";
+  const fontFamily = styleProfile?.font_family || "Inter";
+  
+  // Create light accent bar color (transparent secondary color or #E8D5A3)
+  const secondaryLight = styleProfile?.secondary_color 
+    ? `${styleProfile.secondary_color}40` 
+    : "#E8D5A3";
 
   // ── Table of Contents ─────────────────────────────────────────────────────
   const tocItems = proposal.sections
@@ -86,12 +98,19 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
 <meta charset="UTF-8" />
 <title>${escapeHtml(proposal.analysis.project_title)} — Proposal</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+  :root {
+    --primary-color: ${primaryColor};
+    --secondary-color: ${secondaryColor};
+    --secondary-light: ${secondaryLight};
+    --font-family: '${fontFamily}', 'Inter', 'Segoe UI', Arial, sans-serif;
+  }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-family: var(--font-family);
     font-size: 10.5pt;
     color: #2D3748;
     background: #fff;
@@ -109,8 +128,8 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     background: #fff;
   }
 
-  .cover-bar-dark { background: #0D1B2A; height: 12px; width: 100%; }
-  .cover-bar-gold { background: #C6A664; height: 5px; width: 100%; }
+  .cover-bar-dark { background: var(--primary-color); height: 12px; width: 100%; }
+  .cover-bar-gold { background: var(--secondary-color); height: 5px; width: 100%; }
 
   .cover-body {
     padding: 60px 80px;
@@ -124,7 +143,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     font-size: 10pt;
     font-weight: 700;
     letter-spacing: 2.5px;
-    color: #C6A664;
+    color: var(--secondary-color);
     margin-bottom: 16px;
   }
 
@@ -132,7 +151,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     font-size: 38pt;
     font-weight: 800;
     line-height: 1.1;
-    color: #0D1B2A;
+    color: var(--primary-color);
     margin-bottom: 12px;
   }
 
@@ -144,7 +163,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
 
   .cover-divider {
     height: 3px;
-    background: linear-gradient(90deg, #C6A664 0%, transparent 100%);
+    background: linear-gradient(90deg, var(--secondary-color) 0%, transparent 100%);
     width: 120px;
     margin-bottom: 36px;
     border-radius: 2px;
@@ -153,7 +172,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
   .cover-meta { display: flex; flex-direction: column; gap: 10px; }
   .cover-meta-row { font-size: 11pt; }
   .cover-meta-row .label { font-weight: 600; color: #718096; }
-  .cover-meta-row .value { color: #0D1B2A; font-weight: 600; }
+  .cover-meta-row .value { color: var(--primary-color); font-weight: 600; }
 
   /* ── Table of Contents ─────────────────────── */
   .toc-page {
@@ -165,10 +184,10 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
   .toc-heading {
     font-size: 22pt;
     font-weight: 800;
-    color: #1B3A4B;
+    color: var(--primary-color);
     margin-bottom: 6px;
   }
-  .toc-accent { height: 3px; background: #C6A664; width: 80px; border-radius: 2px; margin-bottom: 40px; }
+  .toc-accent { height: 3px; background: var(--secondary-color); width: 80px; border-radius: 2px; margin-bottom: 40px; }
 
   .toc-row {
     display: flex;
@@ -178,8 +197,8 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     border-bottom: 1px solid #F3F4F6;
   }
 
-  .toc-num { font-size: 11pt; font-weight: 700; color: #C6A664; min-width: 30px; }
-  .toc-label { font-size: 11pt; color: #1B3A4B; font-weight: 500; }
+  .toc-num { font-size: 11pt; font-weight: 700; color: var(--secondary-color); min-width: 30px; }
+  .toc-label { font-size: 11pt; color: var(--primary-color); font-weight: 500; }
 
   /* ── Document Body ──────────────────────────── */
   .document-body { padding: 48px 72px; }
@@ -189,27 +208,50 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
   .section-header h2 {
     font-size: 17pt;
     font-weight: 800;
-    color: #1B3A4B;
+    color: var(--primary-color);
     margin-bottom: 8px;
   }
 
   .section-accent {
     height: 3px;
-    background: linear-gradient(90deg, #C6A664 0%, rgba(198,166,100,0.12) 100%);
+    background: linear-gradient(90deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
     border-radius: 2px;
     margin-bottom: 20px;
   }
 
   .section-content p { margin-bottom: 12px; font-size: 10.5pt; line-height: 1.7; }
-  .section-content h3 { font-size: 12pt; font-weight: 700; color: #1B3A4B; margin: 24px 0 8px; }
+  .section-content h3 { font-size: 12pt; font-weight: 700; color: var(--primary-color); margin: 24px 0 8px; }
 
   .section-content ul { padding-left: 22px; margin-bottom: 14px; }
   .section-content ul li { margin-bottom: 5px; font-size: 10.5pt; line-height: 1.65; }
   .section-content ol { padding-left: 22px; margin-bottom: 14px; }
   .section-content ol li { margin-bottom: 5px; font-size: 10.5pt; }
 
-  strong { font-weight: 700; color: #1B3A4B; }
+  strong { font-weight: 700; color: var(--primary-color); }
   em { font-style: italic; color: #718096; }
+
+  /* ── Table Styling ──────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 9.5pt;
+  }
+  th {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--primary-color);
+  }
+  td {
+    padding: 10px 12px;
+    border: 1px solid #E5E7EB;
+  }
+  tr:nth-child(even) {
+    background-color: #FAF8F5;
+  }
 
   /* ── Signatures ────────────────────────────── */
   .sig-grid {
@@ -219,7 +261,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     margin-top: 36px;
   }
 
-  .sig-block h4 { font-size: 11pt; font-weight: 700; color: #1B3A4B; margin-bottom: 28px; }
+  .sig-block h4 { font-size: 11pt; font-weight: 700; color: var(--primary-color); margin-bottom: 28px; }
 
   .sig-line {
     border-bottom: 1px solid #9CA3AF;
@@ -238,12 +280,12 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     flex-direction: column;
   }
 
-  .closing-bar-dark { background: #0D1B2A; height: 12px; }
-  .closing-bar-gold { background: #C6A664; height: 5px; }
+  .closing-bar-dark { background: var(--primary-color); height: 12px; }
+  .closing-bar-gold { background: var(--secondary-color); height: 5px; }
   .closing-body { padding: 60px 80px; flex: 1; }
 
-  .closing-tagline { font-size: 24pt; font-weight: 800; color: #1B3A4B; margin-bottom: 8px; }
-  .closing-sub { font-size: 14pt; color: #C6A664; font-weight: 600; margin-bottom: 36px; }
+  .closing-tagline { font-size: 24pt; font-weight: 800; color: var(--primary-color); margin-bottom: 8px; }
+  .closing-sub { font-size: 14pt; color: var(--secondary-color); font-weight: 600; margin-bottom: 36px; }
 
   .contact-row {
     display: flex;
@@ -254,14 +296,14 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
     color: #2D3748;
   }
   .contact-role { color: #9CA3AF; font-size: 9.5pt; margin-left: 6px; }
-  .contact-link { color: #C6A664; text-decoration: none; font-weight: 600; }
+  .contact-link { color: var(--secondary-color); text-decoration: none; font-weight: 600; }
 
   .thankyou {
     margin-top: 60px;
     font-size: 26pt;
     font-weight: 800;
     letter-spacing: 5px;
-    color: #1B3A4B;
+    color: var(--primary-color);
   }
 
   /* ── Print ─────────────────────────────────── */
@@ -326,6 +368,7 @@ export function generateProposalHTML(proposal: Proposal, settings?: AppSettings)
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function escapeHtml(text: string): string {
+  if (!text) return "";
   return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -337,6 +380,7 @@ function escapeHtml(text: string): string {
  * Strips any leftover markdown table artifacts from AI output.
  */
 function sanitizeContent(text: string): string {
+  if (!text) return "";
   return text
     .split("\n")
     .filter((line) => {

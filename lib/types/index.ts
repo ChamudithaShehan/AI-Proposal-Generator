@@ -76,6 +76,7 @@ export interface Proposal {
     docx?: string;
     pdf?: string;
   };
+  versions?: ProposalVersion[];
 }
 
 export interface Template {
@@ -166,7 +167,7 @@ export interface ExportRequest {
 }
 
 export interface AppSettings {
-  ai_provider: "gemini" | "openai";
+  ai_provider: "gemini" | "ollama" | "openai";
   gemini_api_key?: string;
   openai_api_key?: string;
   default_proposal_type: ProposalType;
@@ -201,3 +202,36 @@ export interface StreamEvent {
   proposal_id?: string;
   error?: string;
 }
+
+export interface StyleProfile {
+  id: string;
+  name: string;
+  description: string;
+  primary_color: string;
+  secondary_color: string;
+  font_family: string;
+  header_style: string;
+  footer_style: string;
+  margins: string;
+  is_learned: boolean;
+  rules: string[];
+  created_at: string;
+}
+
+export interface KnowledgeBaseEntry {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProposalVersion {
+  version_id: string;
+  timestamp: string;
+  created_by: string;
+  sections: ProposalSection[];
+}
+

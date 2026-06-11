@@ -1,4 +1,4 @@
-import { generateJSON } from "./ollama-client";
+import { getAIClient } from "./ai-client-factory";
 import { buildFollowUpPrompt } from "./prompts/followup-prompt";
 import type { ProjectAnalysis, FollowUpQuestion } from "../types";
 
@@ -13,7 +13,8 @@ export async function generateFollowUpQuestions(
   const prompt = buildFollowUpPrompt(analysis);
 
   try {
-    const questions = await generateJSON<FollowUpQuestion[]>(prompt);
+    const client = await getAIClient();
+    const questions = await client.generateJSON<FollowUpQuestion[]>(prompt);
     if (!Array.isArray(questions)) return [];
     return questions.slice(0, 6); // max 6 questions
   } catch {

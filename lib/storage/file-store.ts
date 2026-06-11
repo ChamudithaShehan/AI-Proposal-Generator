@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { PATHS } from "./paths";
-import type { Proposal, AppSettings, Template } from "../types";
+import type { Proposal, AppSettings, Template, StyleProfile } from "../types";
 
 // ─── Ensure directory structure exists ────────────────────────────────────────
 
@@ -12,6 +12,9 @@ export async function ensureDataDirectories(): Promise<void> {
     PATHS.generated,
     PATHS.prompts,
     PATHS.exports,
+    PATHS.styles,
+    PATHS.kb,
+    PATHS.assets,
   ];
   await Promise.all(dirs.map((d) => fs.mkdir(d, { recursive: true })));
 }
@@ -135,4 +138,56 @@ export async function saveExport(
 
 export async function readExport(filePath: string): Promise<Buffer> {
   return fs.readFile(filePath);
+}
+
+// ─── Style Profiles ───────────────────────────────────────────────────────────
+
+export async function saveStyleProfile(profile: StyleProfile): Promise<void> {
+  await ensureDataDirectories();
+  const filePath = path.join(PATHS.styles, `${profile.id}.json`);
+  await fs.writeFile(filePath, JSON.stringify(profile, null, 2), "utf-8");
+}
+
+export async function getStyleProfile(id: string): Promise<StyleProfile | null> {
+  try {
+    const filePath = path.join(PATHS.styles, `${id}.json`);
+    const raw = await fs.readFile(filePath, "utf-8");
+    return JSON.parse(raw) as StyleProfile;
+  } catch {
+    return null;
+  }
+}
+
+export async function listStyleProfiles(): Promise<StyleProfile[]> {
+  await ensureDataDirectories();
+  try {
+    const files = await fs.readdir(PATHS.styles);
+    const jsonFiles = files.filter((f) => f.endsWith(".json"));
+    const profiles = await Promise.all(
+      jsonFiles.map(async (file) => {
+        const raw = await fs.readFile(path.join(PATHS.styles, file), "utf-8");
+        return JSON.parse(raw) as StyleProfile;
+      })
+    );
+    return profiles.sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  } catch {
+    return [];
+  }
+}
+
+// ─── Templates Write ───────────────────────────────────────────────────────────
+
+export async function saveTemplate(template: Template): Promise<void> {
+  await ensureDataDirectories();
+  const templates = await listTemplates();
+  const index = templates.findIndex((t) => t.id === template.id);
+  if (index !== -1) {
+    templates[index] = template;
+  } else {
+    templates.push(template);
+  }
+  const indexPath = path.join(PATHS.templates, "templates-index.json");
+  await fs.writeFile(indexPath, JSON.stringify(templates, null, 2), "utf-8");
 }

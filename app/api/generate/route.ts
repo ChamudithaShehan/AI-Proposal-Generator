@@ -56,7 +56,8 @@ export async function POST(request: NextRequest) {
         for await (const event of generateProposalStream(
           analysis,
           proposal_type,
-          followup_answers
+          followup_answers,
+          template_id
         )) {
           sendEvent(event);
 

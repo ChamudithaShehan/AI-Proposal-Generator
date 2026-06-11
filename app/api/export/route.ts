@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
     if (format === "html") {
       // Return HTML for browser-side PDF printing
-      const html = generateProposalHTML(proposal, settings);
+      const html = await generateProposalHTML(proposal, settings);
       return new Response(html, {
         headers: {
           "Content-Type": "text/html; charset=utf-8",

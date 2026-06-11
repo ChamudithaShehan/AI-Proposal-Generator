@@ -13,4 +13,7 @@ export const PATHS = {
   templateRules: path.join(DATA_ROOT, "rules", "template-rules.json"),
   sectionRules: path.join(DATA_ROOT, "rules", "section-rules.json"),
   fewShotExamples: path.join(DATA_ROOT, "prompts", "few-shot-examples.json"),
+  styles: path.join(DATA_ROOT, "styles"),
+  kb: path.join(DATA_ROOT, "kb"),
+  assets: path.join(DATA_ROOT, "assets"),
 } as const;

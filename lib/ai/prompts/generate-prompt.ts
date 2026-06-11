@@ -164,9 +164,10 @@ export function buildGeneratePrompt(
     company_phone_analyst?: string;
     company_email?: string;
     company_website?: string;
-  }
+  },
+  customDefinition?: { title: string; instructions: string; wordCount: string }
 ): string {
-  const sectionDef = SECTION_DEFINITIONS[sectionType];
+  const sectionDef = customDefinition || SECTION_DEFINITIONS[sectionType];
   if (!sectionDef) return "";
 
   const context = JSON.stringify(analysis, null, 2);

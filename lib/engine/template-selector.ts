@@ -1,7 +1,7 @@
 import { runRuleEngine } from "./rule-engine";
 import { loadRules, listTemplates } from "../storage/file-store";
 import { PATHS } from "../storage/paths";
-import type { Rule, ProjectAnalysis, TemplateRecommendation } from "../types";
+import type { Rule, ProjectAnalysis, TemplateRecommendation, Template } from "../types";
 
 // Keyword-based scoring for template matching
 const TEMPLATE_KEYWORDS: Record<string, string[]> = {
@@ -44,10 +44,20 @@ const TEMPLATE_KEYWORDS: Record<string, string[]> = {
 };
 
 function scoreTemplate(
-  templateId: string,
+  template: Template,
   analysis: ProjectAnalysis
 ): number {
-  const keywords = TEMPLATE_KEYWORDS[templateId] || [];
+  let keywords = TEMPLATE_KEYWORDS[template.id] || [];
+  if (keywords.length === 0) {
+    // Dynamically derive keywords for imported templates
+    keywords = [
+      ...template.tags,
+      ...template.suitable_for,
+      ...template.name.split(/\s+/),
+      ...template.category.split(/\s+/),
+    ].map(k => k.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim()).filter(Boolean);
+  }
+
   const text = [
     analysis.project_type,
     analysis.industry,
@@ -83,7 +93,7 @@ export async function selectTemplate(
   // 3. Score templates by keyword matching
   const scored = allTemplates.map((template) => ({
     template,
-    keywordScore: scoreTemplate(template.id, analysis),
+    keywordScore: scoreTemplate(template, analysis),
     isRuleSelected: template.id === ruleResult.template_id,
   }));
 
