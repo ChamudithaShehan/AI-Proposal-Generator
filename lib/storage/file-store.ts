@@ -105,6 +105,8 @@ export async function loadRules<T>(rulePath: string): Promise<T[]> {
 export async function loadSettings(): Promise<AppSettings> {
   const defaults: AppSettings = {
     ai_provider: "gemini",
+    ollama_model: "llama3",
+    ollama_host: "http://localhost:11434",
     default_proposal_type: "business",
     theme: "dark",
   };

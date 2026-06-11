@@ -1,17 +1,30 @@
 import { Ollama } from "ollama";
 import { SYSTEM_PROMPT } from "./prompts/system-prompt";
+import { loadSettings } from "../storage/file-store";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
-function getConfig() {
-  const model = process.env.OLLAMA_MODEL || "llama3";
-  const host = process.env.OLLAMA_HOST || "http://localhost:11434";
+async function getConfig() {
+  const settings = await loadSettings();
+  const model =
+    process.env.OLLAMA_MODEL || settings.ollama_model || "llama3";
+  const host =
+    process.env.OLLAMA_HOST || settings.ollama_host || "http://localhost:11434";
   return { model, host };
 }
 
-function createClient() {
-  const { host } = getConfig();
+async function createClient() {
+  const { host } = await getConfig();
   return new Ollama({ host });
+}
+
+function toConnectionError(err: unknown, host: string): never {
+  if (err instanceof Error && /fetch failed/i.test(err.message)) {
+    throw new Error(
+      `Cannot connect to Ollama at ${host}. Start Ollama and ensure the URL is reachable in Settings.`
+    );
+  }
+  throw err;
 }
 
 // ─── Reset (no-op for Ollama — kept for API compatibility) ───────────────────
@@ -22,21 +35,26 @@ export function resetModel(): void {
 // ─── Single text generation ──────────────────────────────────────────────────
 
 export async function generateText(prompt: string): Promise<string> {
-  const { model } = getConfig();
-  const client = createClient();
+  const { model, host } = await getConfig();
+  const client = await createClient();
 
-  const response = await client.chat({
-    model,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: prompt },
-    ],
-    options: {
-      temperature: 0.7,
-      top_p: 0.95,
-      num_predict: 8192,
-    },
-  });
+  let response;
+  try {
+    response = await client.chat({
+      model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: prompt },
+      ],
+      options: {
+        temperature: 0.7,
+        top_p: 0.95,
+        num_predict: 8192,
+      },
+    });
+  } catch (err) {
+    toConnectionError(err, host);
+  }
 
   return response.message.content;
 }
@@ -46,22 +64,27 @@ export async function generateText(prompt: string): Promise<string> {
 export async function* generateTextStream(
   prompt: string
 ): AsyncGenerator<string> {
-  const { model } = getConfig();
-  const client = createClient();
+  const { model, host } = await getConfig();
+  const client = await createClient();
 
-  const stream = await client.chat({
-    model,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: prompt },
-    ],
-    stream: true,
-    options: {
-      temperature: 0.7,
-      top_p: 0.95,
-      num_predict: 8192,
-    },
-  });
+  let stream;
+  try {
+    stream = await client.chat({
+      model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: prompt },
+      ],
+      stream: true,
+      options: {
+        temperature: 0.7,
+        top_p: 0.95,
+        num_predict: 8192,
+      },
+    });
+  } catch (err) {
+    toConnectionError(err, host);
+  }
 
   for await (const chunk of stream) {
     const text = chunk.message.content;
@@ -72,28 +95,33 @@ export async function* generateTextStream(
 // ─── JSON extraction ─────────────────────────────────────────────────────────
 
 export async function generateJSON<T>(prompt: string): Promise<T> {
-  const { model } = getConfig();
-  const client = createClient();
+  const { model, host } = await getConfig();
+  const client = await createClient();
 
   // Ask for strict JSON output with lower temperature
-  const response = await client.chat({
-    model,
-    messages: [
-      {
-        role: "system",
-        content:
-          SYSTEM_PROMPT +
-          "\n\nCRITICAL: Your response must be ONLY valid JSON. No markdown code blocks, no explanation, no extra text. Just raw JSON.",
+  let response;
+  try {
+    response = await client.chat({
+      model,
+      messages: [
+        {
+          role: "system",
+          content:
+            SYSTEM_PROMPT +
+            "\n\nCRITICAL: Your response must be ONLY valid JSON. No markdown code blocks, no explanation, no extra text. Just raw JSON.",
+        },
+        { role: "user", content: prompt },
+      ],
+      format: "json", // Ollama structured output (forces valid JSON from models that support it)
+      options: {
+        temperature: 0.2, // low temp for structured output
+        top_p: 0.9,
+        num_predict: 4096,
       },
-      { role: "user", content: prompt },
-    ],
-    format: "json", // Ollama structured output (forces valid JSON from models that support it)
-    options: {
-      temperature: 0.2, // low temp for structured output
-      top_p: 0.9,
-      num_predict: 4096,
-    },
-  });
+    });
+  } catch (err) {
+    toConnectionError(err, host);
+  }
 
   const raw = response.message.content.trim();
 

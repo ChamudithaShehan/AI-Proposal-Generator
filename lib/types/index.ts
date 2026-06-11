@@ -170,6 +170,8 @@ export interface AppSettings {
   ai_provider: "gemini" | "ollama" | "openai";
   gemini_api_key?: string;
   openai_api_key?: string;
+  ollama_model?: string;
+  ollama_host?: string;
   default_proposal_type: ProposalType;
   theme: "dark" | "light" | "system";
 
